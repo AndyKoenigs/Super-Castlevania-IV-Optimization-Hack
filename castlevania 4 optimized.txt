@@ -1,0 +1,759 @@
+arch snes.cpu
+macro seek(n) {
+origin ({n} & 0x007fff) | (({n} & 0x1f0000) >> 1)
+base {n}
+}
+
+
+seek($00ADF4)
+lda $1F92
+sta $00
+lda $1F9C
+sta $02
+jsl $00CF86
+
+sta $1430
+jsl increment_y_tile
+cmp #$0006
+bne +
+inc $1F84
++;
+sta $1400
+jsl increment_y_tile
+cmp #$0006
+bne +
+inc $1F84
++;
+sta $1402
+jsl increment_y_tile
+cmp #$0006
+bne +
+inc $1F84
++;
+sta $1404
+jsl increment_y_tile
+cmp #$0006
+bne +
+inc $1F84
++;
+sta $1406
+jsl increment_y_tile
+cmp #$0006
+bne +
+inc $1F84
++;
+sta $1408
+jsl increment_y_tile
+cmp #$0006
+bne +
+inc $1F84
++;
+sta $140A
+jsl increment_y_tile
+cmp #$0006
+bne +
+inc $1F84
++;
+sta $140C
+jsl increment_y_tile
+
+sta $140E
+lda $1F94
+sta $00
+lda $1F9C
+sta $02
+jsl $00CF86
+sta $1432
+jsl increment_y_tile
+cmp #$0006
+bne +
+inc $1F84
++;
+sta $1410
+jsl increment_y_tile
+cmp #$0006
+bne +
+inc $1F84
++;
+sta $1412
+jsl increment_y_tile
+cmp #$0006
+bne +
+inc $1F84
++;
+sta $1414
+jsl increment_y_tile
+cmp #$0006
+bne +
+inc $1F84
++;
+sta $1416
+jsl increment_y_tile
+cmp #$0006
+bne +
+inc $1F84
++;
+sta $1418
+jsl increment_y_tile
+cmp #$0006
+bne +
+inc $1F84
++;
+sta $141A
+jsl increment_y_tile
+cmp #$0006
+bne +
+inc $1F84
++;
+sta $141C
+jsl increment_y_tile
+
+sta $141E
+lda $054A
+sta $00
+lda $1F9C
+sta $02
+jsl $00CF86
+sta $1434
+jsl increment_y_tile
+cmp #$0006
+bne +
+inc $1F84
++;
+sta $1420
+jsl increment_y_tile
+sta $1422
+jsl increment_y_tile
+sta $1424
+jsl increment_y_tile_by_3
+sta $142A
+jsl increment_y_tile
+cmp #$0006
+bne +
+inc $1F84
++;
+sta $142C
+jsl increment_y_tile
+jmp +
+
+seek($00afee)
++;
+
+
+
+
+
+
+seek($00CF86)
+
+sep #$20
+
+lda $00
+lsr #3
+sta $06
+
+lda $01
+lsr
+lda $03
+and #$01
+rol
+asl #2
+sta $07
+
+rep #$20
+lda $02
+asl #2
+and #$03E0
+ora $06
+asl
+get_tile_info:
+tax
+lda $AE
+bne +
+lda $7E4000,x
+rtl
+
+seek($00cfb7)
++;
+
+seek($02af9c)
+jml unrolled_loop_3
+
+seek($03d36d)
+jml unrolled_loop_4
+
+seek($00d7f4)
+jml another_unrolled_loop
+
+
+
+
+seek($0cfc37)
+lda $E9 
+bra +
+
+seek($0cfc41)
++;
+
+
+seek($00c8b5)
+
+lda $2C,x
+bit #$0001
+beq +
+clc
+lda $08,x
+adc $18,x
+sta $08,x
+lda $0A,x
+adc $1A,x
+sta $0A,x
+lda $2C,x
++;
+
+
+
+
+
+seek($00be08)
+
+
+ldy #$0001
+sty $18
+ldx #$0000
+label_22:
+lda $022E
+beq label_20
+ldy $18
+cpy $027C
+bne label_21
+lda $057E
+cmp #$0008
+bcs label_21
+lda $01F0,x
+adc #$0004
+and #$0038
+lsr
+adc $0578
+tay
+lda $965B,y
+bra label_20
+label_21:
+lda #$0000
+bcs label_20
+lda $0230,x
+adc #$0002
+and #$003c
+lsr
+tay
+lda $963B,y
+label_20:
+sta $0200,x
+stz $0204,x
+inc $18
+txa
+clc
+adc #$0040
+tax
+cpx #$0200
+bcc label_22
+rtl
+
+
+
+
+seek($008be5)
+rep #$30
+sta $00
+lda #$8000
+sta $04
+txa
+cmp #$0100
+bcc +
+-;
+lsr
+lsr $04
+cmp #$0100
+bcs -
++;
+ldx $04
+stx $4204
+sep #$20
+sta $4206
+rep #$20
+lda $00
+cmp #$ffff
+adc #$0000
+ror
+sta $00
+
+lda $4214
+cmp #$0100
+bcc +
+-;
+lsr
+lsr $00
+cmp #$0100
+bcs -
++;
+ldx $00
+stx $4204
+sep #$20
+sta $4206
+lda #$02
+-;
+dec
+bne -
+rep #$20
+lda $4214
+asl
+sta $00
+rtl
+
+
+seek($008dec)
+bcs +
+jml clear_sprites
++;
+sep #$20
+lda #$01
+pha
+plb
+rep #$20
+rtl
+
+
+seek($1ff3d0)
+clear_sprites:
+
+ldx $00
+lda $fe
+
+-;
+lsr #2
+bcc -
+ldy $02
+sta $0000,y
+
+
+
+phd
+-;
+cpx #$1100
+bcc +
+pld
+sep #$20
+lda #$01
+pha
+plb
+rep #$20
+rtl
+
++;
+
+txa
+and #$ff00
+tcd
+txa
+and #$00fc
+lsr
+adc #unrolled_loop
+sta $0000
+
+sep #$20
+lda #$f0
+
+
+jmp ($0000)
+
+
+unrolled_loop:
+
+sta $01
+sta $05 
+sta $09 
+sta $0d
+sta $11
+sta $15
+sta $19
+sta $1d
+
+sta $21
+sta $25 
+sta $29 
+sta $2d
+sta $31
+sta $35
+sta $39
+sta $3d
+
+sta $41
+sta $45 
+sta $49 
+sta $4d
+sta $51
+sta $55
+sta $59
+sta $5d
+
+sta $61
+sta $65 
+sta $69 
+sta $6d
+sta $71
+sta $75
+sta $79
+sta $7d
+
+sta $81
+sta $85 
+sta $89 
+sta $8d
+sta $91
+sta $95
+sta $99
+sta $9d
+
+sta $a1
+sta $a5 
+sta $a9 
+sta $ad
+sta $b1
+sta $b5
+sta $b9
+sta $bd
+
+sta $c1
+sta $c5 
+sta $c9 
+sta $cd
+sta $d1
+sta $d5
+sta $d9
+sta $dd
+
+sta $e1
+sta $e5 
+sta $e9 
+sta $ed
+sta $f1
+sta $f5
+sta $f9
+sta $fd
+
+
+rep #$21
+tdc
+adc #$0100
+tax
+jmp -
+
+
+
+
+-;
+lda $10,x
+beq +
+txa
+adc #$0040
+tax
+cpx #$0EC0
+bcc -
++
+rtl
+
+
+another_unrolled_loop:
+cpx #$0580
+clc
+bne -
+
+lda.w $0590
+bne +
+rtl
++;
+
+define n($05c0)
+while {n} < $0ec0 {
+lda.w {n}+$10
+bne +
+ldx #{n}
+rtl
++;
+evaluate n({n}+$40)
+}
+ldx #$0ec0
+sec
+rtl
+
+unrolled_loop_3:
+clc
+define n($0580)
+while {n} < $0e80 {
+lda.w {n}+$10
+bne +
+ldy #{n}
+jsl $02B3F4
+clc
+rtl
++;
+evaluate n({n}+$40)
+}
+ldy #$0e80
+sec
+rtl
+
+unrolled_loop_4:
+
+sep #$20
+lda $0000,y
+sta $0000,x
+lda $0002,y
+sta $0001,x
+lda $0004,y
+sta $0002,x
+lda $0006,y
+sta $0003,x
+
+lda $0008,y
+sta $0004,x
+lda $000a,y
+sta $0005,x
+lda $000c,y
+sta $0006,x
+lda $000e,y
+sta $0007,x
+
+lda $0010,y
+sta $0008,x
+lda $0012,y
+sta $0009,x
+lda $0014,y
+sta $000a,x
+lda $0016,y
+sta $000b,x
+
+lda $0018,y
+sta $000c,x
+lda $001a,y
+sta $000d,x
+lda $001c,y
+sta $000e,x
+
+rep #$20
+lda $001e,y
+sta $000f,x
+
+plb
+rtl
+
+
+
+
+
+-;
+lda $02
+clc
+adc #$0008
+sta $02
+jml $00CF86
+
+increment_y_tile:
+lda $ae
+dec
+beq -
+txa
+clc
+adc #$0040
+bit #$07c0
+bne +
+adc #$0800
++;
+and #$1fff
+
+jml get_tile_info
+
+
+-;
+lda $02
+clc
+adc #$0018
+sta $02
+jml $00CF86
+
+
+increment_y_tile_by_3:
+lda $ae
+dec
+beq -
+txa
+clc
+adc #$0040
+bit #$07c0
+bne +
+adc #$0800
++;
+adc #$0040
+bit #$07c0
+bne +
+adc #$0800
++;
+adc #$0040
+bit #$07c0
+bne +
+adc #$0800
++;
+and #$1fff
+
+jml get_tile_info
+
+
+seek($008e50)
+	ldx #$0200
+	lda #$0F00
+	sta $18
+	clc
+label_3:
+	stx $FC		//X index is object number
+	ldy $00,x	//Y index is metasprite
+	beq label_0	//if object is empty do to next sprite object
+	lda $0A,x
+	sec
+	sbc $1C
+	sta $08		//this might be X coordinate
+	lda $0E,x
+	sec
+	sbc $1E
+	and $13DE	//???
+	sta $0A		//this might be Y coordinate
+	lda $02,x
+	sta $14
+	asl
+	xba
+	sta $13		//???
+	lda $04,x
+	sta $06
+	lda $26,x
+	sta $1A
+
+	lda $0000,y
+	and #$00ff
+	sta $16		//number of sprites in meta-sprite
+	iny
+	lda $0002,y
+
+	and #$2000	//might be size bit
+	bne label_4
+	ldx #$0008
+	stx $0C
+	stz $0E
+	bra label_19
+
+label_0:
+	lda $FC		//carry clear either from entering routine, or by
+	adc #$0040	//not branching to label_2 or through label_3
+	tax
+	cpx $18
+	bcc label_3	//I'm guessing $18 stores the last sprite object 
+	clc
+	rts
+
+label_4:
+	ldx #$0010
+	stx $0C
+	lda #$0001
+	sta $0E
+label_19:
+	sty $04
+	ldx $00
+	lda $0000,y
+	and #$00ff
+	bit #$0080	
+	beq label_5
+	ora #$ff00	//extend 8-bit signed coordinates to 16-bit
+label_5:
+	bit $06
+	bvc label_6
+	eor #$ffff
+	sec
+	adc $08
+	sec
+	sbc $0C
+	bra label_7
+label_6:
+	clc
+	adc $08
+label_7:
+	cmp #$0100
+	bcc label_10
+	cmp #$FFF0
+	bcs label_10
+	jmp label_9
+label_10:
+	sta $00,x
+	ror $FE
+	lda $0001,y
+	and #$00ff
+	bit #$0080
+	beq label_11
+	ora #$ff00
+label_11:
+	bit $06
+	bpl label_12
+	eor #$ffff
+	sec
+	adc $0A
+	sec
+	sbc $0C
+	bra label_13
+label_12:
+	clc
+	adc $0A
+label_13:
+	cmp #$00f0
+	bcc label_14
+	cmp #$fff0
+	bcs label_14
+	asl $FE
+	bra label_9
+label_14:
+	sta $01,x
+	lda $14
+	asl
+	lda $0002,y
+	ora #$2000
+	eor $06
+	bcc label_15
+	and #$CFFF
+	ora $13
+	clc
+label_15:
+	adc $1A
+	sta $02,x
+	inx #4
+	lda $0E
+	lsr
+	ror $FE
+	bcc label_16
+	ldy $02
+	lda $fe
+	sta $0000,y
+	cpx #$1100
+	bcs label_17	//branch out if more than 128 sprites
+	iny #2
+	lda #$8000
+	sta $FE
+	sty $02
+label_16:
+	stx $00
+	ldy $04
+label_9:
+	iny #4
+	dec $16
+	beq label_18
+	jmp label_19
+label_18:
+	clc
+	jmp label_0
+label_17:
+	rts
