@@ -650,8 +650,8 @@ label_3:
 	bra label_19
 
 label_0:
-	lda $FC		//carry clear either from entering routine, or by
-	adc #$0040	//not branching to label_2 or through label_3
+	lda $FC		//carry clear either from entering routine
+	adc #$0040
 	tax
 	cpx $18
 	bcc label_3	//I'm guessing $18 stores the last sprite object 
